@@ -1,44 +1,37 @@
 # My Smart Home
 
-A responsive, installable web dashboard for managing a personal smart home.
+A responsive web dashboard and local smart-home backend.
 
 ## Current status
-
-This is the initial UI foundation. It currently uses **demo device states** only. Buttons on device cards change local demo state and do not send commands to your TV, robot vacuum, or speaker.
+The React frontend remains a UI foundation with demo interactions. The new `backend/` directory adds the initial server-side Home Assistant API layer. The frontend is not yet connected to the backend, and no real device commands are currently issued by the app.
 
 ## Stack
+- React + TypeScript + Vite frontend
+- Node.js + TypeScript + Express backend
+- Home Assistant REST API integration
+- SQLite persistence planned for rooms, preferences and automations
 
-- React + TypeScript + Vite
-- Tailwind CSS
-- Lucide icons
-- GitHub Actions + GitHub Pages
-- PWA manifest
-
-## Run locally
-
+## Run frontend
 ```bash
 npm install
 npm run dev
 ```
 
-Create a production build:
-
+## Run backend locally
+Requires Node.js 20+.
 ```bash
-npm run build
-npm run preview
+cd backend
+npm install
+cp .env.example .env
 ```
+Set HA_URL and HA_TOKEN in backend/.env locally, then:
+```bash
+npm run dev
+```
+The API defaults to http://127.0.0.1:3001. See [backend/README.md](backend/README.md).
 
-## Deploy to GitHub Pages
+## Deployment
+GitHub Pages hosts only the static frontend and cannot run this backend. The intended home deployment is a Home Assistant add-on using authenticated ingress. Add-on packaging, secure frontend integration and persistent storage are follow-up steps.
 
-1. Open **Settings → Pages** in this repository.
-2. Under **Build and deployment**, choose **GitHub Actions** as the source.
-3. Push to the `main` branch. The workflow in `.github/workflows/deploy.yml` builds and deploys the app.
-4. The site will be available at https://ravivenkateshs1994.github.io/my-smart-home/.
-
-## Planned integration
-
-Home Assistant will be the integration layer for supported devices. Before enabling real controls, validate each device's supported entities and commands. Do not put Home Assistant access tokens in frontend source code or commit secrets to this repository.
-
-## Privacy
-
-GitHub Pages serves a public website. A private source repository does not make the deployed website private. Avoid displaying personal or sensitive information in the dashboard.
+## Security
+Never commit tokens, passwords or .env files. Never embed Home Assistant credentials in browser JavaScript. Do not expose the backend port to the public internet.
