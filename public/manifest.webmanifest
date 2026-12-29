@@ -1,0 +1,10 @@
+{
+  "name": "My Smart Home",
+  "short_name": "Smart Home",
+  "start_url": "/my-smart-home/",
+  "scope": "/my-smart-home/",
+  "display": "standalone",
+  "background_color": "#10131b",
+  "theme_color": "#10131b",
+  "description": "A personal dashboard for your smart home."
+}
