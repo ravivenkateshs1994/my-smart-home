@@ -1,116 +1,59 @@
-import { useState } from "react";
-import {
-  Activity, ArrowUpRight, Bot, Check, ChevronRight,
-  CircleHelp, Clock3, Home, LockKeyhole, Menu,
-  Monitor, Moon, MoreHorizontal, Power, Settings2,
-  ShieldCheck, Signal, Speaker, Sun, Wifi, X,
-} from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { Activity, AirVent, ArrowUpRight, Bot, Check, ChevronRight, CircleHelp, Fan, Home, Lightbulb, LockKeyhole, Menu, Moon, Monitor, MoreHorizontal, Power, Search, Settings2, ShieldCheck, Speaker, Sun, Tv2, Wifi, X, Zap, Sparkles } from "lucide-react";
 
-type Device = {
-  id: string;
-  name: string;
-  room: string;
-  kind: "tv" | "vacuum" | "speaker";
-  online: boolean;
-  detail: string;
-};
-
-const initialDevices: Device[] = [
-  { id: "tv", name: "Mi TV 4A Pro", room: "Living room", kind: "tv", online: true, detail: "Standby · Android TV" },
-  { id: "vacuum", name: "Robo Vac Voice Nuo", room: "Living room", kind: "vacuum", online: false, detail: "Not connected yet" },
-  { id: "speaker", name: "Xiaomi Smart Speaker", room: "Kitchen", kind: "speaker", online: true, detail: "Ready · Google Assistant" },
+type Tab = "home" | "devices" | "rooms" | "automations" | "settings";
+type Device = { id:string; name:string; room:string; kind:"tv"|"vacuum"|"speaker"; online:boolean; state:string; accent:string };
+const initial:Device[]=[
+{id:"tv",name:"Mi TV 4A Pro",room:"Living room",kind:"tv",online:true,state:"Standby",accent:"sky"},
+{id:"vacuum",name:"Robo Vac Voice Nuo",room:"Living room",kind:"vacuum",online:false,state:"Offline",accent:"sage"},
+{id:"speaker",name:"Xiaomi Smart Speaker",room:"Kitchen",kind:"speaker",online:true,state:"Ready",accent:"coral"}
 ];
-
-const deviceIcon = {
-  tv: Monitor,
-  vacuum: Bot,
-  speaker: Speaker,
-};
-
-function App() {
-  const [devices, setDevices] = useState(initialDevices);
-  const [activeNav, setActiveNav] = useState("Overview");
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [notice, setNotice] = useState("Demo mode · Device controls are not connected yet");
-
-  const onlineCount = devices.filter((device) => device.online).length;
-  const toggleDemo = (id: string) => {
-    setDevices((current) => current.map((device) =>
-      device.id === id ? { ...device, online: !device.online, detail: device.online ? "Offline · Demo state" : "Online · Demo state" } : device
-    ));
-    setNotice("Demo state updated. This does not send a command to your device.");
-  };
-
-  const navItems = [
-    { label: "Overview", icon: Home },
-    { label: "Devices", icon: Monitor },
-    { label: "Scenes", icon: Sun },
-    { label: "Settings", icon: Settings2 },
-  ];
-
-  return (
-    <div className="app-shell">
-      <aside className={`sidebar ${menuOpen ? "sidebar-open" : ""}`}>
-        <div className="brand"><div className="brand-mark"><Home size={19} /></div><span>home<span className="brand-light">base</span></span></div>
-        <div className="home-switch"><div className="home-avatar">H</div><div><strong>My Home</strong><small>Personal space</small></div><ChevronRight size={16} /></div>
-        <p className="nav-caption">WORKSPACE</p>
-        <nav>
-          {navItems.map(({ label, icon: Icon }) => (
-            <button key={label} className={activeNav === label ? "nav-item active" : "nav-item"} onClick={() => { setActiveNav(label); setMenuOpen(false); }}>
-              <Icon size={18} /><span>{label}</span>{label === "Devices" && <span className="nav-count">{devices.length}</span>}
-            </button>
-          ))}
-        </nav>
-        <div className="sidebar-bottom">
-          <div className="secure-card"><div className="secure-icon"><ShieldCheck size={18} /></div><strong>Your home, at a glance</strong><p>One place for your connected devices.</p></div>
-          <button className="profile-row"><div className="profile-avatar">R</div><div><strong>Home owner</strong><small>Personal dashboard</small></div><MoreHorizontal size={18} /></button>
-        </div>
-      </aside>
-
-      {menuOpen && <button className="mobile-scrim" aria-label="Close navigation" onClick={() => setMenuOpen(false)} />}
-      <main className="main-area">
-        <header className="topbar">
-          <button className="icon-button mobile-menu" aria-label="Open navigation" onClick={() => setMenuOpen(true)}><Menu size={20} /></button>
-          <div className="breadcrumb">My Home <ChevronRight size={14} /> <span>{activeNav}</span></div>
-          <div className="top-actions"><span className="connection-pill"><span className="pulse-dot" /> Demo environment</span><button className="icon-button" aria-label="Help"><CircleHelp size={19} /></button></div>
-        </header>
-
-        <div className="content">
-          <section className="welcome-row">
-            <div><p className="eyebrow">MONDAY, YOUR HOME AT A GLANCE</p><h1>Good to see you <span>☀️</span></h1><p className="subheading">Here's what's happening around your home.</p></div>
-            <button className="outline-button" onClick={() => setNotice("Home Assistant integration will be configured in a later step.")}><Wifi size={16} /> Connect Home Assistant</button>
-          </section>
-
-          <section className="overview-grid">
-            <div className="metric-card primary-metric"><div className="metric-top"><span>Devices online</span><div className="metric-icon"><Activity size={18} /></div></div><div className="metric-value">{onlineCount}<span> / {devices.length}</span></div><div className="metric-foot"><span className="status-dot" /> Live device connectivity is not configured</div></div>
-            <div className="metric-card"><div className="metric-top"><span>Home status</span><div className="metric-icon soft-green"><ShieldCheck size={18} /></div></div><div className="metric-value text-value">Looking good</div><div className="metric-foot">Your dashboard is ready to configure</div></div>
-            <div className="metric-card"><div className="metric-top"><span>Quick environment</span><div className="metric-icon soft-amber"><Sun size={18} /></div></div><div className="metric-value text-value">Welcome home</div><div className="metric-foot">Connect devices to see live updates</div></div>
-          </section>
-
-          <section className="section-heading"><div><p className="eyebrow">YOUR SPACE</p><h2>Devices</h2></div><button className="text-button" onClick={() => setActiveNav("Devices")}>View all <ArrowUpRight size={16} /></button></section>
-          <section className="device-grid">
-            {devices.map((device) => {
-              const Icon = deviceIcon[device.kind];
-              return <article className="device-card" key={device.id}>
-                <div className="device-card-top"><div className={`device-icon ${device.kind}`}><Icon size={23} /></div><span className={device.online ? "status-chip online" : "status-chip offline"}><span />{device.online ? "Online (demo)" : "Offline"}</span></div>
-                <div className="device-info"><h3>{device.name}</h3><p>{device.room}</p></div>
-                <div className="device-detail">{device.detail}</div>
-                <div className="device-actions"><button className="device-control" onClick={() => toggleDemo(device.id)}><Power size={15} /> Toggle demo state</button><button className="round-arrow" aria-label={`Open ${device.name}`} onClick={() => setNotice(`${device.name}: live controls will be added after Home Assistant setup.`)}><ArrowUpRight size={17} /></button></div>
-              </article>;
-            })}
-          </section>
-
-          <section className="bottom-grid">
-            <div className="panel"><div className="panel-heading"><div><p className="eyebrow">AUTOMATION</p><h2>Scenes</h2></div><span className="coming-soon">Coming next</span></div><div className="scene-row"><div className="scene-icon"><Moon size={18} /></div><div><strong>Good night</strong><p>Prepare your home for bedtime</p></div><LockKeyhole size={16} className="muted-icon" /></div><div className="scene-row"><div className="scene-icon warm"><Sun size={18} /></div><div><strong>Good morning</strong><p>Start your day with a routine</p></div><LockKeyhole size={16} className="muted-icon" /></div></div>
-            <div className="panel activity-panel"><div className="panel-heading"><div><p className="eyebrow">RECENT UPDATES</p><h2>Activity</h2></div><Clock3 size={18} className="muted-icon" /></div><div className="activity-row"><div className="activity-icon"><Check size={16} /></div><div><strong>Dashboard initialized</strong><p>Your smart home workspace is ready.</p><small>Just now</small></div></div><div className="activity-row"><div className="activity-icon"><Wifi size={16} /></div><div><strong>Integrations pending</strong><p>Connect Home Assistant to enable live status.</p><small>Next step</small></div></div></div>
-          </section>
-
-          <div className="notice-bar"><div><Signal size={16} /><span>{notice}</span></div><button onClick={() => setNotice("Demo mode · Device controls are not connected yet")} aria-label="Dismiss notice"><X size={16} /></button></div>
-          <footer>Made for your home <span>·</span> Smart home dashboard <span>·</span> <span className="footer-muted">Integrations are not active yet</span></footer>
-        </div>
-      </main>
-    </div>
-  );
+const nav:Array<{id:Tab;label:string;icon:typeof Home}>=[
+{id:"home",label:"Home",icon:Home},{id:"devices",label:"Devices",icon:Monitor},{id:"rooms",label:"Rooms",icon:Fan},{id:"automations",label:"Automations",icon:Sparkles},{id:"settings",label:"Settings",icon:Settings2}
+];
+function Glyph({kind}:{kind:Device["kind"]}){if(kind==="tv")return <Tv2 size={21}/>;if(kind==="vacuum")return <Bot size={21}/>;return <Speaker size={21}/>;}
+function App(){
+ const [tab,setTab]=useState<Tab>("home"),[devices,setDevices]=useState(initial),[notice,setNotice]=useState("Demo mode · Device controls are not connected yet"),[search,setSearch]=useState(""),[room,setRoom]=useState("All rooms"),[menu,setMenu]=useState(false),[scenes,setScenes]=useState<string[]>([]);
+ const online=devices.filter(d=>d.online).length;
+ const toggle=(id:string)=>{setDevices(ds=>ds.map(d=>d.id===id?{...d,online:!d.online,state:d.online?"Offline":"Ready"}:d));setNotice("Demo state updated · No command was sent to your device");};
+ const go=(t:Tab)=>{setTab(t);setMenu(false);setSearch("");setRoom("All rooms");};
+ const filtered=devices.filter(d=>(d.name+" "+d.room).toLowerCase().includes(search.toLowerCase())&&(room==="All rooms"||d.room===room));
+ return <div className="app">
+  <div className="topline"><nav className="brandbar" aria-label="Main navigation">
+   <button className="mobile-menu" onClick={()=>setMenu(!menu)} aria-label="Menu">{menu?<X size={19}/>:<Menu size={19}/>}</button>
+   <div className="brand"><span className="brand-mark"><Home size={17}/></span><span className="brand-name">My<span>SmartHome</span></span></div>
+   <div className="tabs">{nav.map(({id,label,icon:Icon})=><button key={id} className={"tab "+(tab===id?"active":"")} onClick={()=>go(id)}><Icon size={15}/>{label}</button>)}</div>
+   <button className="top-help" aria-label="Help" onClick={()=>setNotice("Connect Home Assistant after verifying device compatibility.")}><CircleHelp size={17}/></button>
+  </nav></div>
+  {menu&&<div className="mobile-menu-panel">{nav.map(({id,label,icon:Icon})=><button key={id} onClick={()=>go(id)} className={tab===id?"selected":""}><Icon size={17}/>{label}<ChevronRight size={15}/></button>)}</div>}
+  <main className="shell">
+   {tab==="home"&&<HomePage devices={devices} online={online} go={go} toggle={toggle} notice={setNotice}/>}
+   {tab==="devices"&&<><PageHead eyebrow="YOUR CONNECTED HARDWARE" title="Devices" subtitle="Manage and monitor the devices around your home."/><div className="toolbar"><label className="searchbox"><Search size={16}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search devices"/></label><div className="filter-pills">{["All rooms","Living room","Kitchen"].map(r=><button key={r} className={room===r?"active":""} onClick={()=>setRoom(r)}>{r}</button>)}</div></div><div className="device-list-page">{filtered.map(d=><DeviceRow key={d.id} d={d} toggle={toggle}/>)}{!filtered.length&&<div className="empty-card">No devices found</div>}</div><div className="info-note"><ShieldCheck size={17}/>Device controls are in demo mode. Live commands will be enabled after integration checks.</div></>}
+   {tab==="rooms"&&<><PageHead eyebrow="YOUR HOME LAYOUT" title="Rooms" subtitle="See what's connected in each part of your home."/><div className="rooms-page-grid">{["Living room","Kitchen","Bedroom"].map((r,i)=>{const list=devices.filter(d=>d.room===r);const Icon=i===0?Home:i===1?Speaker:Moon;return <article className="room-large-card" key={r}><div className={"room-large-art room-art-"+i}><Icon size={30}/><span>{list.length} devices</span></div><div className="room-large-body"><p className="eyebrow">ROOM 0{i+1}</p><h2>{r}</h2><p>{i===0?"Entertainment and cleaning zone.":i===1?"Voice assistant and everyday essentials.":"A quiet space, ready to connect."}</p>{list.length?list.map(d=><div className="room-device-line" key={d.id}><Glyph kind={d.kind}/><span>{d.name}</span><i className={d.online?"on":""}/></div>):<div className="room-empty">No devices added yet</div>}<button className="link-button" onClick={()=>go("devices")}>Manage devices <ArrowUpRight size={14}/></button></div></article>})}</div></>}
+   {tab==="automations"&&<><PageHead eyebrow="MAKE EVERYDAY EASIER" title="Automations" subtitle="Simple routines for the moments that matter."/><div className="automation-intro"><Sparkles size={21}/><div><strong>Your home, on your rhythm.</strong><p>Scenes will run multiple device actions together once live integrations are configured.</p></div></div><div className="scene-grid">{[{name:"Good morning",desc:"A gentle start to your day.",icon:Sun,tint:"sun",detail:"Lights · Speaker"},{name:"Movie time",desc:"Settle in for something good.",icon:Monitor,tint:"movie",detail:"TV · Lights"},{name:"Good night",desc:"Wind down and secure your home.",icon:Moon,tint:"night",detail:"TV · Speaker · Lights"}].map(({name,desc,icon:Icon,tint,detail})=><article className="scene-card" key={name}><div className={"scene-art "+tint}><Icon size={25}/><i className={scenes.includes(name)?"scene-active-dot active":"scene-active-dot"}/></div><div className="scene-card-body"><span className="eyebrow">PERSONAL SCENE</span><h2>{name}</h2><p>{desc}</p><small>{detail}</small><button className={scenes.includes(name)?"scene-button enabled":"scene-button"} onClick={()=>{setScenes(s=>s.includes(name)?s.filter(x=>x!==name):[...s,name]);setNotice(name+" changed in demo mode");}}>{scenes.includes(name)?<><Check size={14}/>Demo enabled</>:<><Zap size={14}/>Try scene</>}</button></div></article>)}</div></>}
+   {tab==="settings"&&<><PageHead eyebrow="MAKE IT YOURS" title="Settings" subtitle="Configure your dashboard and future integrations."/><div className="settings-card">{[{title:"Home Assistant",detail:"Connect your smart home hub",icon:Wifi},{title:"Appearance",detail:"Theme and display preferences",icon:Sun},{title:"Privacy & security",detail:"Keep access tokens out of the browser",icon:LockKeyhole},{title:"About this dashboard",detail:"My Smart Home · Preview build",icon:CircleHelp}].map(({title,detail,icon:Icon})=><button className="settings-row" key={title} onClick={()=>setNotice(title+" settings will be available in a later setup step.")}><span className="settings-icon"><Icon size={18}/></span><span className="settings-copy"><strong>{title}</strong><small>{detail}</small></span><ChevronRight size={17}/></button>)}</div><div className="security-card"><ShieldCheck size={20}/><div><strong>Designed with privacy in mind</strong><p>Home Assistant credentials will never be committed to this repository or embedded in public frontend code.</p></div></div></>}
+   <div className="notice-bar"><Activity size={15}/><span>{notice}</span><button onClick={()=>setNotice("Demo mode · Device controls are not connected yet")} aria-label="Dismiss"><X size={15}/></button></div>
+   <footer>Made for your home <span>·</span> My Smart Home <span>·</span> <i>Demo environment</i></footer>
+  </main>
+  <nav className="mobile-nav" aria-label="Mobile navigation">{nav.map(({id,label,icon:Icon})=><button key={id} className={tab===id?"active":""} onClick={()=>go(id)}><Icon size={17}/><span>{label==="Automations"?"Scenes":label}</span></button>)}</nav>
+ </div>;
 }
-
+function PageHead({eyebrow,title,subtitle}:{eyebrow:string;title:string;subtitle:string}){return <div className="page-head"><div><p className="eyebrow">{eyebrow}</p><h1>{title}</h1><p className="subheading">{subtitle}</p></div></div>;}
+function HomePage({devices,online,go,toggle,notice}:{devices:Device[];online:number;go:(t:Tab)=>void;toggle:(id:string)=>void;notice:(s:string)=>void}){
+ const [light,setLight]=useState(false),[climate,setClimate]=useState(false);
+ const hour=new Date().getHours(),greeting=hour<12?"Good morning":hour<17?"Good afternoon":"Good evening";
+ const date=new Intl.DateTimeFormat("en-IN",{weekday:"long",day:"numeric",month:"long"}).format(new Date());
+ return <>
+  <div className="greet-row"><div className="greet"><small>{greeting}</small><strong>Welcome home <span>✦</span></strong></div><div className="greet-actions"><span className="home-status"><i/>Home is peaceful</span><button className="avatar" onClick={()=>go("settings")}>R</button></div></div>
+  <div className="date-row"><span>{date}</span><span className="date-live"><i/>Local dashboard</span></div>
+  <div className="home-grid"><section className="col-main">
+   <div className="balance-card home-hero"><div className="hero-orbit orbit-one"/><div className="hero-orbit orbit-two"/><div className="hero-content"><span className="balance-label"><Home size={13}/> YOUR HOME, CONNECTED</span><div className="hero-title">A little more<br/><em>comfort</em> every day.</div><p>Your home at a glance. Everything you need, in one calm place.</p><div className="hero-stats"><div><strong>{online}<small> / {devices.length}</small></strong><span>Devices online</span></div><div className="hero-divider"/><div><strong>3</strong><span>Rooms tracked</span></div></div></div><div className="hero-art"><div className="hero-house"><Home size={62}/></div><span className="art-spark spark-a">✦</span><span className="art-spark spark-b">✧</span><span className="art-dot"/></div></div>
+   <div className="section-row"><div><p className="eyebrow">AT A GLANCE</p><h2>Quick controls</h2></div><span className="subtle-label">Demo interactions</span></div>
+   <div className="quick-grid"><button className="quick-card" onClick={()=>{setLight(!light);notice("Light control is a visual demo only. No smart light is connected.");}}><span className="quick-icon light"><Lightbulb size={19}/></span><span className="quick-copy"><strong>Lights</strong><small>{light?"On · Demo":"Off · Demo"}</small></span><span className={light?"switch on":"switch"}><i/></span></button><button className="quick-card" onClick={()=>{setClimate(!climate);notice("Climate control is a visual demo only. No AC is connected.");}}><span className="quick-icon climate"><AirVent size={19}/></span><span className="quick-copy"><strong>Climate</strong><small>{climate?"Comfort · Demo":"Not configured"}</small></span><span className={climate?"switch on":"switch"}><i/></span></button></div>
+   <div className="section-row"><div><p className="eyebrow">YOUR SPACE</p><h2>Rooms</h2></div><button className="link-button" onClick={()=>go("rooms")}>View rooms <ArrowUpRight size={14}/></button></div>
+   <div className="room-grid"><button className="room-card living" onClick={()=>go("rooms")}><span className="room-icon"><Home size={19}/></span><span><strong>Living room</strong><small>2 devices · 1 online</small></span><ChevronRight size={16}/></button><button className="room-card kitchen" onClick={()=>go("rooms")}><span className="room-icon"><Speaker size={19}/></span><span><strong>Kitchen</strong><small>1 device · 1 online</small></span><ChevronRight size={16}/></button><button className="room-card bedroom" onClick={()=>go("rooms")}><span className="room-icon"><Moon size={19}/></span><span><strong>Bedroom</strong><small>Ready for devices</small></span><ChevronRight size={16}/></button></div>
+  </section><section className="col-side"><div className="side-heading"><div><p className="eyebrow">CONNECTED HARDWARE</p><h2>Your devices</h2></div><button className="iconbtn" onClick={()=>go("devices")} aria-label="View devices"><ArrowUpRight size={17}/></button></div><div className="device-stack">{devices.map(d=><DeviceRow key={d.id} d={d} toggle={toggle}/>)}</div><div className="panel setup-panel"><div className="setup-top"><span className="setup-icon"><Wifi size={18}/></span><span className="setup-tag">NEXT STEP</span></div><h3>Bring your home together</h3><p>Connect Home Assistant to move from demo controls to real device status and commands.</p><button className="setup-button" onClick={()=>notice("Home Assistant setup will be added after device compatibility checks.")}>Explore connection <ArrowUpRight size={15}/></button></div></section></div>
+ </>;
+}
+function DeviceRow({d,toggle}:{d:Device;toggle:(id:string)=>void}){return <article className="device-row"><div className={"device-icon "+d.accent}><Glyph kind={d.kind}/></div><div className="device-row-main"><div className="device-name-line"><strong>{d.name}</strong><span className={d.online?"status online":"status offline"}><i/>{d.online?"Online":"Offline"}</span></div><p>{d.room} <span>·</span> {d.state}</p><small>{d.kind==="vacuum"?"Eureka Forbes · Connection pending":"Device integration not configured"}</small><div className="device-row-actions"><button onClick={()=>toggle(d.id)}><Power size={13}/>Toggle demo</button><button className="more-action" aria-label="More"><MoreHorizontal size={16}/></button></div></div></article>;}
 export default App;
