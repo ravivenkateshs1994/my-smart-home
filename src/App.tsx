@@ -1,8 +1,8 @@
 import { useState } from "react";
 import {
-  Activity, AirVent, ArrowUpRight, Bot, Check, ChevronRight,
-  CircleHelp, Clock3, Home, Lightbulb, LockKeyhole, Menu,
-  Mic2, Monitor, Moon, MoreHorizontal, Power, Settings2,
+  Activity, ArrowUpRight, Bot, Check, ChevronRight,
+  CircleHelp, Clock3, Home, LockKeyhole, Menu,
+  Monitor, Moon, MoreHorizontal, Power, Settings2,
   ShieldCheck, Signal, Speaker, Sun, Wifi, X,
 } from "lucide-react";
 
