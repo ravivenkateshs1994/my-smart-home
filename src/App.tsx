@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { Activity, AirVent, ArrowUpRight, Bot, Check, ChevronRight, CircleHelp, Fan, Home, Lightbulb, LockKeyhole, Menu, Moon, Monitor, MoreHorizontal, Power, Search, Settings2, ShieldCheck, Speaker, Sun, Tv2, Wifi, X, Zap, Sparkles } from "lucide-react";
 
 type Tab = "home" | "devices" | "rooms" | "automations" | "settings";
